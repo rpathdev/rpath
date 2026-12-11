@@ -1,6 +1,6 @@
 /target/
 /.rpath/
-/.rune/
+/.igel/
 *.pdb
 *.profraw
 *.profdata
@@ -8,3 +8,4 @@
 *.tmp
 .DS_Store
 Thumbs.db
+Igel.lock.bin

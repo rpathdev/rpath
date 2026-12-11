@@ -1,4 +1,4 @@
-use anyhow::{bail, Context, Result};
+use anyhow::{Context, Result, bail};
 use semver::Version;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -258,14 +258,19 @@ fn extract_tar_gz_binary(bytes: &[u8], binary_name: &str) -> Result<Vec<u8>> {
 fn extract_zip_binary(bytes: &[u8], binary_name: &str) -> Result<Vec<u8>> {
     let reader = Cursor::new(bytes);
     let mut archive = zip::ZipArchive::new(reader)?;
+
     for index in 0..archive.len() {
         let mut file = archive.by_index(index)?;
-        if Path::new(file.name()).file_name().and_then(|name| name.to_str()) == Some(binary_name) {
+
+        if Path::new(file.name()?.as_ref()).file_name().and_then(|name| name.to_str())
+            == Some(binary_name)
+        {
             let mut binary = Vec::new();
             file.read_to_end(&mut binary)?;
             return Ok(binary);
         }
     }
+
     bail!("archive did not contain {binary_name}")
 }
 
@@ -358,8 +363,8 @@ fn temp_path_next_to(target: &Path) -> Result<std::path::PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::{
-        is_newer_version, parse_sha256, platform_asset_for, release_asset_url, ArchiveKind,
-        GitHubRelease,
+        ArchiveKind, GitHubRelease, is_newer_version, parse_sha256, platform_asset_for,
+        release_asset_url,
     };
 
     #[test]
